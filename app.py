@@ -4,10 +4,10 @@ import numpy as np
 from PIL import Image
 
 # Set page configuration
-st.set_page_config(page_title="Malaria Cell Classifier", layout="centered")
+st.set_page_config(page_title="Malaria Cell Detector", layout="centered")
 
 # Header
-st.title("Malaria Cell Classifier")
+st.title("Malaria Cell Detector")
 st.markdown("""
 This application uses a Convolutional Neural Network (CNN) to analyze microscopic images of red blood cells. 
 It classifies the cells as either **Parasitized (Infected)** or **Uninfected (Healthy)**.
