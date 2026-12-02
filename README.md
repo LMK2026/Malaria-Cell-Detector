@@ -1,6 +1,6 @@
 # Malaria Cell Classifier (AI in Medical Imaging)
 
-A Convolutional Neural Network (CNN) built with TensorFlow/Keras to classify red blood cell images as **Parasitized (infected)** or **Uninfected**, aiding in rapid malaria screening.
+A Convolutional Neural Network (CNN) built with TensorFlow/Keras to classify red blood cell images as **Parasitized (infected)** or **Uninfected**, aiding in rapid malaria screening. With live demo app avaliable for access.
 
 ## The Problem
 Malaria is a life-threatening disease. Manual microscopic diagnosis is time-consuming and requires highly trained experts. This project explores how a CNN can assist in automating this screening process.
