@@ -22,4 +22,4 @@ Malaria is a life-threatening disease. Manual microscopic diagnosis is time-cons
 2. Run all cells. The dataset will download automatically via `kagglehub`.
 
 ## Live Demo App
-https://malaria-cell-classifier-lmk.streamlit.app/
+https://malaria-cell-detector-lmk.streamlit.app
