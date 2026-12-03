@@ -70,7 +70,7 @@ def make_gradcam_heatmap(img_array, keras_model):
 
         parasitized_score = 1.0 - x[:, 0]
 
-    grads = tape.gradient(parasitized_score, conv_outputs)
+    grads = tf.abs(tape.gradient(parasitized_score, conv_outputs))
     if grads is None:
         raise ValueError("Could not calculate gradients for the Grad-CAM heatmap.")
 
