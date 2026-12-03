@@ -163,14 +163,17 @@ if uploaded_file is not None:
                 st.error(f"Prediction failed: {exc}")
                 st.stop()
 
-            if prediction > 0.5:
+                        parasite_prob = 1.0 - prediction
+
+            if parasite_prob >= parasite_threshold:
+                confidence = parasite_prob * 100
+                st.error("**Classification: Parasitized (Infected)**")
+            else:
                 confidence = prediction * 100
                 st.success("**Classification: Uninfected (Healthy)**")
-            else:
-                confidence = (1.0 - prediction) * 100
-                st.error("**Classification: Parasitized (Infected)**")
 
             st.write(f"Confidence score: {confidence:.2f}%")
+            st.caption(f"Parasite probability: {parasite_prob*100:.1f}% (Threshold: {parasite_threshold*100:.0f}%)")
 
             try:
                 heatmap = make_gradcam_heatmap(img_array, model)
