@@ -21,8 +21,9 @@ Malaria is a life-threatening disease. Manual microscopic diagnosis is time-cons
 - **Web App & Visualization:** Streamlit, Matplotlib, Pillow
 - **Architecture:** A 3-layer CNN with Max Pooling, followed by Dense layers.
 - **Dataset:** NIH Malaria Cell Images (via Kaggle) - 27,560 images.
-<img width="844" height="374" alt="download" src="https://github.com/user-attachments/assets/5a9bd928-60f3-40cd-a9f2-f860b33aab18" />
 <img width="522" height="470" alt="download" src="https://github.com/user-attachments/assets/0da61e9b-7d94-4d0b-b543-90c42905ea93" />
+<img width="844" height="374" alt="download" src="https://github.com/user-attachments/assets/5a9bd928-60f3-40cd-a9f2-f860b33aab18" />
+
 
 ## How to Run
 1. Open `MalariaClassifierFinal.ipynb` in Google Colab.
