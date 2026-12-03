@@ -68,7 +68,9 @@ def make_gradcam_heatmap(img_array, keras_model):
         for layer in keras_model.layers[last_conv_idx + 1 :]:
             x = layer(x, training=False)
 
-        parasitized_score = 1.0 - x[:, 0]
+        # Reverses Sigmoid saturation so 99.99% confident predictions still produce strong gradients
+        clipped = tf.clip_by_value(x[:, 0], 1e-7, 1.0 - 1e-7)
+        parasitized_score = -tf.math.log(clipped / (1.0 - clipped))
 
     grads = tf.abs(tape.gradient(parasitized_score, conv_outputs))
     if grads is None:
