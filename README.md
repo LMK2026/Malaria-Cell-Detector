@@ -17,8 +17,8 @@ Malaria is a life-threatening disease. Manual microscopic diagnosis is time-cons
 - **Framework:** TensorFlow / Keras
 - **Architecture:** A 3-layer CNN with Max Pooling, followed by Dense layers.
 - **Dataset:** NIH Malaria Cell Images (via Kaggle) - 27,560 images.
-<img width="730" height="838" alt="Screenshot 2026-11-16 223515" src="https://github.com/user-attachments/assets/97f06f8d-2fcc-4966-ac24-6aed76dbb943" />
-<img width="1560" height="692" alt="Screenshot 2026-11-16 223456" src="https://github.com/user-attachments/assets/7268d746-b4d4-4880-884e-2cc2e1d348e1" />
+<img width="522" height="470" alt="download" src="https://github.com/user-attachments/assets/59ccc4fa-6f8c-43ee-99b8-a12c6bf6ca19" />
+<img width="844" height="374" alt="download" src="https://github.com/user-attachments/assets/973d95d8-0189-439d-8497-cfab66ca7e30" />
 
 ## How to Run
 1. Open the `.ipynb` file in Google Colab.
