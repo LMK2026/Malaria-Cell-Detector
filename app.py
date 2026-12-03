@@ -99,6 +99,15 @@ def overlay_heatmap(original_image, heatmap, alpha=0.4):
         alpha=alpha,
     )
 
+st.sidebar.header("Clinical Screening Settings")
+parasite_threshold = st.sidebar.slider(
+    "Infection Sensitivity Threshold",
+    min_value=0.10,
+    max_value=0.90,
+    value=0.30,  # Default 0.30 to prioritize Recall (catch borderline infections!)
+    step=0.05,
+    help="Lower values flag borderline cases as Parasitized to minimize False Negatives."
+)
 
 uploaded_file = st.file_uploader(
     "Upload a blood cell image (JPG or PNG)",
