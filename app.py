@@ -163,7 +163,7 @@ if uploaded_file is not None:
                 st.error(f"Prediction failed: {exc}")
                 st.stop()
 
-                        parasite_prob = 1.0 - prediction
+                    parasite_prob = 1.0 - prediction
 
             if parasite_prob >= parasite_threshold:
                 confidence = parasite_prob * 100
