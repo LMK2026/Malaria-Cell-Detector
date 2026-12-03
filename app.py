@@ -25,13 +25,12 @@ def load_model():
     if not MODEL_PATH.is_file():
         raise FileNotFoundError(
             f"Model file not found: {MODEL_PATH.name}. "
-            "Add your trained model file to the repository with this name."
+            "Add the trained model file to the repository."
         )
 
     if MODEL_PATH.stat().st_size < 1000:
         raise ValueError(
-            f"{MODEL_PATH.name} appears to be empty or a placeholder. "
-            "Upload the actual trained .keras model."
+            f"{MODEL_PATH.name} appears to be empty or is a placeholder."
         )
 
     return tf.keras.models.load_model(MODEL_PATH, compile=False)
@@ -67,7 +66,6 @@ def make_gradcam_heatmap(img_array, keras_model):
 
     with tf.GradientTape() as tape:
         conv_outputs, predictions = grad_model(image_tensor, training=False)
-        # Model output > 0.5 represents Uninfected, so invert it for Parasitized.
         parasitized_score = 1.0 - predictions[:, 0]
 
     grads = tape.gradient(parasitized_score, conv_outputs)
@@ -93,7 +91,11 @@ def overlay_heatmap(original_image, heatmap, alpha=0.4):
         np.uint8(colored_heatmap * 255)
     ).resize(original_image.size)
 
-    return Image.blend(original_image.convert("RGB"), heatmap_image, alpha=alpha)
+    return Image.blend(
+        original_image.convert("RGB"),
+        heatmap_image,
+        alpha=alpha,
+    )
 
 
 uploaded_file = st.file_uploader(
@@ -111,35 +113,41 @@ if uploaded_file is not None:
     col1, col2 = st.columns(2)
 
     with col1:
-        st.image(image, caption="Uploaded Image", use_container_width=True)
+        st.image(
+            image,
+            caption="Uploaded Image",
+            use_container_width=True,
+        )
 
-        with col2:
-            st.write("### Analysis Result")
+    with col2:
+        st.write("### Analysis Result")
 
         with st.spinner("Analyzing image..."):
-            # Prepare a 128x128 RGB image for the model
-            resized_image = image.convert("RGB").resize(
+            # This produces exactly one 128x128 RGB image:
+            # (1, 128, 128, 3)
+            resized_image = image.resize(
                 (128, 128),
                 Image.Resampling.BILINEAR,
             )
-            img_array = np.asarray(resized_image, dtype=np.float32)[np.newaxis, ...]
+            img_array = np.asarray(
+                resized_image,
+                dtype=np.float32,
+            )[np.newaxis, ...]
 
             expected_shape = tuple(model.input_shape[1:])
             actual_shape = tuple(img_array.shape[1:])
 
             if actual_shape != expected_shape:
                 st.error(
-                    f"Image/model shape mismatch: model expects {expected_shape}, "
+                    f"Model expects {expected_shape}, "
                     f"but the app prepared {actual_shape}."
                 )
                 st.stop()
 
-            if img_array.shape[-1] != 3:
-                st.error(f"Expected 3 RGB channels, but got {img_array.shape[-1]}.")
-                st.stop()
-
             try:
-                prediction = float(model.predict(img_array, verbose=0)[0][0])
+                prediction = float(
+                    model.predict(img_array, verbose=0)[0][0]
+                )
             except Exception as exc:
                 st.error(f"Prediction failed: {exc}")
                 st.stop()
@@ -162,60 +170,9 @@ if uploaded_file is not None:
                     use_container_width=True,
                 )
             except Exception as exc:
-                st.warning(f"Could not create the Grad-CAM heatmap: {exc}")
-resized_image = image.convert("RGB").resize(
-    (128, 128),
-    Image.Resampling.BILINEAR,
-)
-img_array = np.asarray(resized_image, dtype=np.float32)[np.newaxis, ...]
-
-expected_shape = tuple(model.input_shape[1:])
-actual_shape = tuple(img_array.shape[1:])
-
-if actual_shape != expected_shape:
-    st.error(
-        f"Image/model shape mismatch: model expects {expected_shape}, "
-        f"but the app prepared {actual_shape}."
-    )
-    st.stop()
-
-if img_array.shape[-1] != 3:
-    st.error(f"Expected 3 RGB channels, but got {img_array.shape[-1]}.")
-    st.stop()
-if actual_shape != expected_shape:
-    st.error(
-        f"Image/model shape mismatch: the model expects "
-        f"{expected_shape}, but the app prepared {actual_shape}."
-        )
-    st.stop()
-
-    try:
-        prediction = float(
-            model.predict(img_array, verbose=0)[0][0]
-        )
-    except Exception as exc:
-        st.error(f"Prediction failed: {exc}")
-        st.stop()
-
-    if prediction > 0.5:
-        confidence = prediction * 100
-        st.success("**Classification: Uninfected (Healthy)**")
-    else:
-        confidence = (1.0 - prediction) * 100
-        st.error("**Classification: Parasitized (Infected)**")
-
-    st.write(f"Confidence score: {confidence:.2f}%")
-
-    try:
-        heatmap = make_gradcam_heatmap(img_array, model)
-        gradcam_image = overlay_heatmap(image, heatmap)
-        st.image(
-            gradcam_image,
-            caption="Grad-CAM AI Focus Map",
-            use_container_width=True,
-            )
-    except Exception as exc:
-        st.warning(f"Could not create the Grad-CAM heatmap: {exc}")
+                st.warning(
+                    f"Could not create the Grad-CAM heatmap: {exc}"
+                )
 
 st.markdown("---")
 st.caption(
