@@ -114,42 +114,33 @@ if uploaded_file is not None:
     with col1:
         st.image(image, caption="Uploaded Image", use_container_width=True)
 
-    with col2:
-        st.write("### Analysis Result")
+        with col2:
+            st.write("### Analysis Result")
 
         with st.spinner("Analyzing image..."):
-            # Force RGB again immediately before creating the array.
-# The CNN expects exactly 3 channels: height, width, RGB.
-resized_image = image.convert("RGB").resize(
-    (128, 128),
-    Image.Resampling.BILINEAR,
-)
-img_array = np.asarray(resized_image, dtype=np.float32)[np.newaxis, ...]
+            # Prepare a 128x128 RGB image for the model
+            resized_image = image.convert("RGB").resize(
+                (128, 128),
+                Image.Resampling.BILINEAR,
+            )
+            img_array = np.asarray(resized_image, dtype=np.float32)[np.newaxis, ...]
 
-expected_shape = tuple(model.input_shape[1:])
-actual_shape = tuple(img_array.shape[1:])
+            expected_shape = tuple(model.input_shape[1:])
+            actual_shape = tuple(img_array.shape[1:])
 
-if actual_shape != expected_shape:
-    st.error(
-        f"Image/model shape mismatch: model expects {expected_shape}, "
-        f"but the app prepared {actual_shape}."
-    )
-    st.stop()
-
-if img_array.shape[-1] != 3:
-    st.error(f"Expected 3 RGB channels, but got {img_array.shape[-1]}.")
-    st.stop()
             if actual_shape != expected_shape:
                 st.error(
-                    f"Image/model shape mismatch: the model expects "
-                    f"{expected_shape}, but the app prepared {actual_shape}."
+                    f"Image/model shape mismatch: model expects {expected_shape}, "
+                    f"but the app prepared {actual_shape}."
                 )
                 st.stop()
 
+            if img_array.shape[-1] != 3:
+                st.error(f"Expected 3 RGB channels, but got {img_array.shape[-1]}.")
+                st.stop()
+
             try:
-                prediction = float(
-                    model.predict(img_array, verbose=0)[0][0]
-                )
+                prediction = float(model.predict(img_array, verbose=0)[0][0])
             except Exception as exc:
                 st.error(f"Prediction failed: {exc}")
                 st.stop()
@@ -173,6 +164,59 @@ if img_array.shape[-1] != 3:
                 )
             except Exception as exc:
                 st.warning(f"Could not create the Grad-CAM heatmap: {exc}")
+resized_image = image.convert("RGB").resize(
+    (128, 128),
+    Image.Resampling.BILINEAR,
+)
+img_array = np.asarray(resized_image, dtype=np.float32)[np.newaxis, ...]
+
+expected_shape = tuple(model.input_shape[1:])
+actual_shape = tuple(img_array.shape[1:])
+
+if actual_shape != expected_shape:
+    st.error(
+        f"Image/model shape mismatch: model expects {expected_shape}, "
+        f"but the app prepared {actual_shape}."
+    )
+    st.stop()
+
+if img_array.shape[-1] != 3:
+    st.error(f"Expected 3 RGB channels, but got {img_array.shape[-1]}.")
+    st.stop()
+if actual_shape != expected_shape:
+    st.error(
+        f"Image/model shape mismatch: the model expects "
+        f"{expected_shape}, but the app prepared {actual_shape}."
+        )
+    st.stop()
+
+    try:
+        prediction = float(
+            model.predict(img_array, verbose=0)[0][0]
+        )
+    except Exception as exc:
+        st.error(f"Prediction failed: {exc}")
+        st.stop()
+
+    if prediction > 0.5:
+        confidence = prediction * 100
+        st.success("**Classification: Uninfected (Healthy)**")
+    else:
+        confidence = (1.0 - prediction) * 100
+        st.error("**Classification: Parasitized (Infected)**")
+
+    st.write(f"Confidence score: {confidence:.2f}%")
+
+    try:
+        heatmap = make_gradcam_heatmap(img_array, model)
+        gradcam_image = overlay_heatmap(image, heatmap)
+        st.image(
+            gradcam_image,
+            caption="Grad-CAM AI Focus Map",
+            use_container_width=True,
+            )
+    except Exception as exc:
+        st.warning(f"Could not create the Grad-CAM heatmap: {exc}")
 
 st.markdown("---")
 st.caption(
