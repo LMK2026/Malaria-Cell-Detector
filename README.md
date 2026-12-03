@@ -4,8 +4,7 @@ A Convolutional Neural Network (CNN) built with TensorFlow/Keras to classify red
 
 ## Live Demo App
 https://malaria-cell-detector-lmk.streamlit.app
-[Malaria Cell Detector · Streamlit.pdf](https://github.com/user-attachments/files/35781905/Malaria.Cell.Detector.Streamlit.pdf)
-
+<img width="696" height="880" alt="Screenshot 2026-12-03 141257" src="https://github.com/user-attachments/assets/d9b94811-bd7c-43b1-898d-1ad9e4a3a389" />
 
 ## The Problem
 Malaria is a life-threatening disease. Manual microscopic diagnosis is time-consuming and requires highly trained experts. This project explores how a CNN can assist in automating this screening process.
