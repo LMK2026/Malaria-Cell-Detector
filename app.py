@@ -143,7 +143,7 @@ if uploaded_file is not None:
             img_array = np.asarray(
                 resized_image,
                 dtype=np.float32,
-                )[np.newaxis, ...]/255.0
+                )[np.newaxis, ...]
 
             expected_shape = tuple(model.input_shape[1:])
             actual_shape = tuple(img_array.shape[1:])
