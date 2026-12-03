@@ -45,28 +45,30 @@ except Exception as exc:
 
 def make_gradcam_heatmap(img_array, keras_model):
     """Create a Grad-CAM heatmap for the model's sigmoid output."""
-    last_conv_layer = next(
+    last_conv_idx = next(
         (
-            layer
-            for layer in reversed(keras_model.layers)
+            i
+            for i, layer in enumerate(keras_model.layers)
             if isinstance(layer, tf.keras.layers.Conv2D)
         ),
         None,
     )
 
-    if last_conv_layer is None:
+    if last_conv_idx is None:
         raise ValueError("No Conv2D layer was found, so Grad-CAM is unavailable.")
 
-    grad_model = tf.keras.Model(
-        inputs=keras_model.inputs,
-        outputs=[last_conv_layer.output, keras_model.output],
-    )
-
-    image_tensor = tf.convert_to_tensor(img_array, dtype=tf.float32)
+    x = tf.convert_to_tensor(img_array, dtype=tf.float32)
 
     with tf.GradientTape() as tape:
-        conv_outputs, predictions = grad_model(image_tensor, training=False)
-        parasitized_score = 1.0 - predictions[:, 0]
+        for layer in keras_model.layers[: last_conv_idx + 1]:
+            x = layer(x, training=False)
+        conv_outputs = x
+        tape.watch(conv_outputs)
+
+        for layer in keras_model.layers[last_conv_idx + 1 :]:
+            x = layer(x, training=False)
+
+        parasitized_score = 1.0 - x[:, 0]
 
     grads = tape.gradient(parasitized_score, conv_outputs)
     if grads is None:
