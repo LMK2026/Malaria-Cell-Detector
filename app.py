@@ -118,14 +118,27 @@ if uploaded_file is not None:
         st.write("### Analysis Result")
 
         with st.spinner("Analyzing image..."):
-            # The notebook model expects 128x128 RGB images.
-            # Do not divide by 255: the model has its own Rescaling layer.
-            resized_image = image.resize((128, 128))
-            img_array = np.asarray(resized_image, dtype=np.float32)[np.newaxis, ...]
+            # Force RGB again immediately before creating the array.
+# The CNN expects exactly 3 channels: height, width, RGB.
+resized_image = image.convert("RGB").resize(
+    (128, 128),
+    Image.Resampling.BILINEAR,
+)
+img_array = np.asarray(resized_image, dtype=np.float32)[np.newaxis, ...]
 
-            expected_shape = tuple(model.input_shape[1:])
-            actual_shape = tuple(img_array.shape[1:])
+expected_shape = tuple(model.input_shape[1:])
+actual_shape = tuple(img_array.shape[1:])
 
+if actual_shape != expected_shape:
+    st.error(
+        f"Image/model shape mismatch: model expects {expected_shape}, "
+        f"but the app prepared {actual_shape}."
+    )
+    st.stop()
+
+if img_array.shape[-1] != 3:
+    st.error(f"Expected 3 RGB channels, but got {img_array.shape[-1]}.")
+    st.stop()
             if actual_shape != expected_shape:
                 st.error(
                     f"Image/model shape mismatch: the model expects "
