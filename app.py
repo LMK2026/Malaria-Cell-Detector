@@ -17,8 +17,7 @@ st.markdown(
     """
 )
 
-# The notebook saves the trained model with this filename.
-MODEL_PATH = Path(__file__).parent / "malaria_classifier.keras"
+MODEL_PATH = Path(__file__).parent / "malariadetector.keras"
 
 
 @st.cache_resource
