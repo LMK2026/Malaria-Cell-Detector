@@ -17,7 +17,7 @@ st.markdown(
     """
 )
 
-MODEL_PATH = Path(__file__).parent / "malariadetector.keras"
+MODEL_PATH = Path(__file__).parent / "malaria_detector.keras"
 
 
 @st.cache_resource
