@@ -134,7 +134,7 @@ if uploaded_file is not None:
             img_array = np.asarray(
                 resized_image,
                 dtype=np.float32,
-                [np.newaxis, ...]
+                )[np.newaxis, ...]
                 /255.0
             )
 
